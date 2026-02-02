@@ -10,4 +10,4 @@
 - find optimal spacial placement of modules
 - decide on the dataset
 - train models and test accuracy
-
+- measure power consumption over different event frequencies
