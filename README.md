@@ -11,3 +11,6 @@
 - decide on the dataset
 - train models and test accuracy
 - measure power consumption over different event frequencies
+- pcb prototype board realistic?
+- glue (gum)
+- kiCAD schematic
