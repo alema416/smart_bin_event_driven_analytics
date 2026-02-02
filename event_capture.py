@@ -15,9 +15,37 @@ or try   --framerate 90 --width 640 --height 480 --shutter 2500 --gain 8
 '''
 import os
 import socket
+import subprocess
 import threading
 import time
 from gpiozero import Button, LED
+
+def start_camera_stream():
+    cmd = [
+        "rpicam-vid",
+        "--nopreview",
+        "--timeout", "0",
+        "--codec", "mjpeg",
+        "--framerate", "60",
+        "--width", "1280",
+        "--height", "720",
+        "--shutter", "3000",
+        "--gain", "8",
+        "--awbgains", "1.0,1.0",
+        "--saturation", "0",
+        "--denoise", "cdn_off",
+        "--quality", "70",
+        "--listen",
+        "-o", "tcp://0.0.0.0:5000"
+    ]
+
+    return subprocess.Popen(cmd,
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+print("Starting camera stream...")
+cam_proc = start_camera_stream()
+
+time.sleep(1.5)   # give camera time to come up
 
 HOST = "127.0.0.1"
 PORT = 5000
@@ -129,4 +157,6 @@ try:
     while True:
         time.sleep(1)
 except KeyboardInterrupt:
-    print("Exit")
+    print("Shutting down...")
+    cam_proc.terminate()
+    cam_proc.wait()
