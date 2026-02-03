@@ -35,6 +35,7 @@ def start_camera_stream():
         "--nopreview",
         "--timeout", "0",
         "--codec", "mjpeg",
+        "--rotation", "180",
         "--framerate", "60",
         "--width", "1280",
         "--height", "720",
@@ -217,7 +218,7 @@ def img(p):
 def test():
     on_trigger()
     return "triggered"
-    
+
 @app.route("/live")
 def live():
     def gen():
