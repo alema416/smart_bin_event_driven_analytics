@@ -193,16 +193,37 @@ def stats():
 HTML = """
 <h2>Recycle Bin Viewer</h2>
 
+<button onclick="capture()">📸 Capture Now</button>
+
 <h3>Live Preview</h3>
 <img src="/live" width="640">
 
 <h3>Captured Sessions</h3>
-<ul>
+<ul id="filelist">
 {% for f in files %}
   <li><a href="/img/{{f}}">{{f}}</a></li>
 {% endfor %}
 </ul>
+
+<script>
+function capture() {
+    fetch('/test')
+      .then(r => r.text())
+      .then(_ => setTimeout(refresh, 500));
+}
+
+function refresh() {
+    fetch('/')
+      .then(r => r.text())
+      .then(html => {
+          document.open();
+          document.write(html);
+          document.close();
+      });
+}
+</script>
 """
+
 
 @app.route("/")
 def index():
