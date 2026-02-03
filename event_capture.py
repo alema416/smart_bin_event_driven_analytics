@@ -1,22 +1,7 @@
-'''
-use with:
-rpicam-vid  --nopreview  --timeout 0  --codec mjpeg  --framerate 60  --width 1280 --height 720 --shutter 3000 --gain 8  --awbgains 1.0,1.0  --saturation 0  --denoise cdn_off  --quality 70  --listen  -o tcp://0.0.0.0:5000
-
-If it’s still too dark
-
-Increase gain first:
-
---gain 10 (keep shutter 3000)
-
-Only if necessary, raise shutter a bit:
-
---shutter 4000 (but expect more latency)
-or try   --framerate 90 --width 640 --height 480 --shutter 2500 --gain 8
-'''
 import os
 import socket
 import subprocess
-
+from flask import Flask, Response, send_from_directory, render_template_string
 import threading
 import time
 from gpiozero import Button, LED
@@ -48,14 +33,27 @@ def start_camera_stream():
         "--listen",
         "-o", "tcp://0.0.0.0:5000"
     ]
+'''
+If it's still too dark
+
+Increase gain first:
+
+--gain 10 (keep shutter 3000)
+
+Only if necessary, raise shutter a bit:
+
+--shutter 4000 (but expect more latency)
+or try   --framerate 90 --width 640 --height 480 --shutter 2500 --gain 8
+'''
 
     return subprocess.Popen(cmd,
                             stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL)
+
 print("Starting camera stream...")
 cam_proc = start_camera_stream()
 
-time.sleep(1.5)   # give camera time to come up
+time.sleep(1.5)
 
 HOST = "127.0.0.1"
 PORT = 5000
@@ -68,7 +66,6 @@ os.makedirs(SESSION, exist_ok=True)
 latest_frame = None
 lock = threading.Lock()
 
-# ===== FRAME READER THREAD =====
 def reader():
     global latest_frame
 
@@ -92,11 +89,10 @@ def reader():
             except:
                 pass
             time.sleep(1)
-            return reader()      # restart thread logic
+            return reader()      
 
         buffer += chunk
 
-        # find complete JPEGs
         while True:
             start = buffer.find(b"\xff\xd8")
             end   = buffer.find(b"\xff\xd9")
@@ -105,25 +101,23 @@ def reader():
                 jpg = buffer[start:end+2]
 
                 with lock:
-                    latest_frame = jpg     # <-- always newest
+                    latest_frame = jpg
 
                 buffer = buffer[end+2:]
             else:
                 break
-
 
 threading.Thread(target=reader, daemon=True).start()
 print("Waiting for first frame...")
 while latest_frame is None:
     time.sleep(0.01)
 print("First frame received")
-# ===== GPIO PART =====
 
 counter = 0
 busy = False
 
 FRAMES_PER_TRIGGER = 10
-FRAME_INTERVAL = 0.015   # ~15 ms → matches ~60 FPS
+FRAME_INTERVAL = 0.015
 def on_trigger():
     global counter, busy
 
@@ -133,7 +127,7 @@ def on_trigger():
     busy = True
     status_led.on()
 
-    print("Trigger received – capturing burst")
+    print("Trigger received - capturing burst")
 
     last = None
     try:
@@ -144,7 +138,7 @@ def on_trigger():
             if frame is None:
                 time.sleep(FRAME_INTERVAL)
                 continue
-            # Skip identical frames
+
             if frame == last:
                 time.sleep(FRAME_INTERVAL)
                 continue
@@ -173,12 +167,7 @@ def on_trigger():
 trigger = Button(TRIGGER_PIN, pull_up=True, bounce_time=0.05)
 trigger.when_pressed = on_trigger
 
-
-
 print("System ready - hardware triggered capture")
-
-# ===== WEB VIEWER =====
-from flask import Flask, Response, send_from_directory, render_template_string
 
 app = Flask(__name__)
 
@@ -193,7 +182,7 @@ def stats():
 HTML = """
 <h2>Recycle Bin Viewer</h2>
 
-<button onclick="capture()">📸 Capture Now</button>
+<button onclick="capture()">Capture Now</button>
 
 <h3>Live Preview</h3>
 <img src="/live" width="640">
@@ -223,7 +212,6 @@ function refresh() {
 }
 </script>
 """
-
 
 @app.route("/")
 def index():
@@ -260,7 +248,6 @@ threading.Thread(
     target=lambda: app.run("0.0.0.0", 8080, debug=False),
     daemon=True
 ).start()
-
 
 try:
     while True:
