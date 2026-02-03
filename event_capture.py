@@ -213,7 +213,11 @@ def index():
 def img(p):
     return send_from_directory(SESSION, p)
 
-
+@app.route("/test")
+def test():
+    on_trigger()
+    return "triggered"
+    
 @app.route("/live")
 def live():
     def gen():
