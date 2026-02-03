@@ -20,3 +20,19 @@ The image acquisition mechanism is built around a logical ring buffer implemente
 - pcb prototype board realistic?
 - glue (gum)
 - systemd service
+
+## Instructions
+
+copy recycle.service to /etc/systemd/system/recycle.service
+
+```
+sudo systemctl daemon-reload
+sudo systemctl enable smartbin.service
+sudo systemctl start smartbin.service
+```
+
+and check via:
+
+```
+journalctl -u smartbin.service -f
+```
