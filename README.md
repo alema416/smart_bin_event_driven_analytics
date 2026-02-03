@@ -1,5 +1,9 @@
 # Smart Bin Event Driven Analytics
 
+
+
+![alt text](schematic_cad.png)
+
 ## Description
 
 ## TODO
@@ -13,4 +17,3 @@
 - measure power consumption over different event frequencies
 - pcb prototype board realistic?
 - glue (gum)
-- kiCAD schematic
