@@ -249,6 +249,8 @@ threading.Thread(
     daemon=True
 ).start()
 
+print("System ready - software triggered capture")
+
 try:
     while True:
         time.sleep(1)
