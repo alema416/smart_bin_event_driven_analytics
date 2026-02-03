@@ -1,7 +1,5 @@
 # Smart Bin Event Driven Analytics
 
-
-
 ![alt text](schematic_cad.png)
 
 ## Description
@@ -30,8 +28,14 @@ sudo systemctl enable smartbin.service
 sudo systemctl start smartbin.service
 ```
 
-and check via:
+and check/kill via:
 
 ```
 journalctl -u smartbin.service -f
+sudo systemctl stop recycle.service
+```
+
+```
+python3 -m venv venv
+source venv/bin/activate
 ```
