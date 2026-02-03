@@ -16,9 +16,18 @@ or try   --framerate 90 --width 640 --height 480 --shutter 2500 --gain 8
 import os
 import socket
 import subprocess
+
 import threading
 import time
 from gpiozero import Button, LED
+
+def heartbeat():
+    while True:
+        with open("heartbeat.log","a") as f:
+            f.write(time.strftime("%Y-%m-%d %H:%M:%S\n"))
+        time.sleep(60)
+
+threading.Thread(target=heartbeat, daemon=True).start()
 
 def start_camera_stream():
     cmd = [
@@ -62,18 +71,27 @@ lock = threading.Lock()
 def reader():
     global latest_frame
 
-    s = socket.socket()
-    s.connect((HOST, PORT))
-    s.setblocking(True)
-
+    while True:
+        try:
+            s = socket.socket()
+            s.connect((HOST, PORT))
+            s.setblocking(True)
+            break
+        except Exception:
+            time.sleep(1)
     buffer = b""
 
     while True:
         try:
             chunk = s.recv(65536)
         except Exception:
-            time.sleep(0.05)
-            continue
+            # reconnect
+            try:
+                s.close()
+            except:
+                pass
+            time.sleep(1)
+            return reader()      # restart thread logic
 
         buffer += chunk
 
@@ -117,42 +135,107 @@ def on_trigger():
     print("Trigger received – capturing burst")
 
     last = None
+    try:
+        for i in range(FRAMES_PER_TRIGGER):
 
-    for i in range(FRAMES_PER_TRIGGER):
+            with lock:
+                frame = latest_frame
+            if frame is None:
+                time.sleep(FRAME_INTERVAL)
+                continue
+            # Skip identical frames
+            if frame == last:
+                time.sleep(FRAME_INTERVAL)
+                continue
 
-        with lock:
-            frame = latest_frame
-        if frame is None:
+            last = frame
+
+            timestamp = time.strftime("%Y%m%d_%H%M%S") + f"_{int(time.time()*1000)%1000:03d}"
+
+            fname = os.path.join(
+                SESSION,
+                f"{timestamp}_{counter:05d}_{i}.jpg"
+            )
+            
+            with open(fname, "wb") as f:
+                f.write(frame)
+
             time.sleep(FRAME_INTERVAL)
-            continue
-        # Skip identical frames
-        if frame == last:
-            time.sleep(FRAME_INTERVAL)
-            continue
 
-        last = frame
+        print(f"Burst saved: base id {counter}")
 
-        fname = os.path.join(
-            SESSION,
-            f"live_{counter:05d}_{i}.jpg"
-        )
-        with open(fname, "wb") as f:
-            f.write(frame)
+        counter += 1
+    finally:
+        status_led.off()
+        busy = False
 
-        time.sleep(FRAME_INTERVAL)
-
-    print(f"Burst saved: base id {counter}")
-
-    counter += 1
-    status_led.off()
-    busy = False
-
-trigger = Button(TRIGGER_PIN, pull_up=True, bounce_time=0.01)
+trigger = Button(TRIGGER_PIN, pull_up=True, bounce_time=0.05)
 trigger.when_pressed = on_trigger
 
 
 
 print("System ready - hardware triggered capture")
+
+# ===== WEB VIEWER =====
+from flask import Flask, Response, send_from_directory, render_template_string
+
+app = Flask(__name__)
+
+@app.route("/stats")
+def stats():
+    return {
+        "triggers": counter,
+        "session": SESSION,
+        "files": len(os.listdir(SESSION))
+    }
+
+HTML = """
+<h2>Recycle Bin Viewer</h2>
+
+<h3>Live Preview</h3>
+<img src="/live" width="640">
+
+<h3>Captured Sessions</h3>
+<ul>
+{% for f in files %}
+  <li><a href="/img/{{f}}">{{f}}</a></li>
+{% endfor %}
+</ul>
+"""
+
+@app.route("/")
+def index():
+    files = sorted(os.listdir(SESSION))[-200:]
+    return render_template_string(HTML, files=files)
+
+
+@app.route("/img/<path:p>")
+def img(p):
+    return send_from_directory(SESSION, p)
+
+
+@app.route("/live")
+def live():
+    def gen():
+        while True:
+            with lock:
+                frame = latest_frame
+            if frame:
+                yield (b"--frame\r\n"
+                       b"Content-Type: image/jpeg\r\n\r\n" +
+                       frame + b"\r\n")
+            time.sleep(0.03)
+
+    return Response(gen(),
+        mimetype="multipart/x-mixed-replace; boundary=frame")
+
+
+threading.Thread(
+    target=lambda: app.run("0.0.0.0", 8080, debug=False),
+    daemon=True
+).start()
+
+
 try:
     while True:
         time.sleep(1)
