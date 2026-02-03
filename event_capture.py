@@ -33,18 +33,18 @@ def start_camera_stream():
         "--listen",
         "-o", "tcp://0.0.0.0:5000"
     ]
-'''
-If it's still too dark
+    '''
+    If it's still too dark
 
-Increase gain first:
+    Increase gain first:
 
---gain 10 (keep shutter 3000)
+    --gain 10 (keep shutter 3000)
 
-Only if necessary, raise shutter a bit:
+    Only if necessary, raise shutter a bit:
 
---shutter 4000 (but expect more latency)
-or try   --framerate 90 --width 640 --height 480 --shutter 2500 --gain 8
-'''
+    --shutter 4000 (but expect more latency)
+    or try   --framerate 90 --width 640 --height 480 --shutter 2500 --gain 8
+    '''
 
     return subprocess.Popen(cmd,
                             stdout=subprocess.DEVNULL,
