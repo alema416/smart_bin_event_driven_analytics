@@ -19,7 +19,6 @@ The image acquisition mechanism is built around a logical ring buffer implemente
 - measure power consumption over different event frequencies
 - pcb prototype board realistic?
 - glue (gum)
-- systemd service
 
 ## Instructions
 

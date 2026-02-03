@@ -2,10 +2,10 @@
 Description=Smart Bin Event Driven Capture
 After=network.target
 
-[Service]
-Type=simple
-User=amax
-WorkingDirectory=/home/amax/smart_bin_event_driven_analytics
+[Install]
+WantedBy=multi-user.target
+
+ExecStartPre=/usr/bin/git pull origin main
 
 ExecStart=/home/amax/smart_bin_event_driven_analytics/venv/bin/python event_capture.py
 
@@ -14,6 +14,3 @@ RestartSec=3
 
 StandardOutput=journal
 StandardError=journal
-
-[Install]
-WantedBy=multi-user.target
