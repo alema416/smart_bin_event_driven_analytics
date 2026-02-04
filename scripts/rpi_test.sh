@@ -3,15 +3,9 @@ set -e
 
 echo "=== Preparing environment ==="
 
-# TODO: make this generate the env from requirements.txt
-
-#python3 -m venv .venv
-#source .venv/bin/activate
-#pip install -r requirements.txt || true
-
-source venv/bin/activate
-
-#pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt || true
 
 #echo "=== Unit tests ==="
 #pytest tests/unit
