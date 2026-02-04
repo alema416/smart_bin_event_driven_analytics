@@ -1,0 +1,16 @@
+blinker==1.9.0
+click==8.3.1
+colorzero==2.0
+Flask==3.1.2
+gpiozero==2.0.1
+iniconfig==2.3.0
+itsdangerous==2.2.0
+Jinja2==3.1.6
+lgpio==0.2.2.0
+MarkupSafe==3.0.3
+packaging==26.0
+pluggy==1.6.0
+Pygments==2.19.2
+pytest==9.0.2
+setuptools==80.10.2
+Werkzeug==3.1.5
