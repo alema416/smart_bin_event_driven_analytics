@@ -1,5 +1,6 @@
 Schematic.svg
 example.md
 TODO.md
-branching_policy.md
+CONTRIBUTING.md
 install.md
+test_on_rpi.sh
