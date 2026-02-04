@@ -3,12 +3,13 @@ set -e
 
 echo "=== Preparing environment ==="
 
-# FIX !
+# TODO: make this generate the env from requirements.txt
+
 #python3 -m venv .venv
 #source .venv/bin/activate
 #pip install -r requirements.txt || true
-#python3 -m venv .venv
-source /home/amax/smart_bin_event_driven_analytics/venv/bin/activate
+
+source venv/bin/activate
 
 #pip install -r requirements.txt
 
