@@ -8,7 +8,7 @@ echo "=== Preparing environment ==="
 #source .venv/bin/activate
 #pip install -r requirements.txt || true
 #python3 -m venv .venv
-source home/amax/smart/smart_bin_event_driven_analytics/venv/bin/activate
+source home/amax/smart_bin_event_driven_analytics/venv/bin/activate
 
 #pip install -r requirements.txt
 
