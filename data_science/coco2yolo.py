@@ -57,4 +57,5 @@ def convert_split(split_name):
 for split in ["train", "val", "test"]:
     convert_split(split)
 
+
 print("Flattened + prefixed conversion complete.")
