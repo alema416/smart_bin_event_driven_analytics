@@ -11,7 +11,7 @@ from tqdm import tqdm
 SMALL_WEIGHTS = "models/y8n_clean4nr2_224/weights/best.pt"
 SERVER_URL = "http://192.168.1.52:8000/infer"
 #THRESHOLD = 0.75
-THRESHOLDS = [0.55,0.60,0.65,0.70,0.75,0.80,0.85,0.90,0.95]
+THRESHOLDS = [0.65] #[0.55,0.60,0.65,0.70,0.75,0.80,0.85,0.90,0.95]
 IMGSZ_SMALL = 640 #224
 
 DATASET_DIR = Path("TACO/data/taco_material_cls_clean4nr2/test")
