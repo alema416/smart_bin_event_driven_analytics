@@ -25,14 +25,19 @@ exts = (".jpg",".jpeg",".png",".bmp",".webp")
 
 # Load small model
 model_small = YOLO(SMALL_WEIGHTS)
+import os
+
 
 import os
+
 
 nano_param_count = sum(p.numel() for p in model_small.model.parameters())
 nano_size_mb = os.path.getsize(SMALL_WEIGHTS) / (1024**2)
 
 print(f"Nano params: {nano_param_count/1e6:.2f} M")
 print(f"Nano file size: {nano_size_mb:.2f} MB")
+
+
 
 # Build ground truth mapping
 paths = sorted([p for p in DATASET_DIR.rglob("*") if p.suffix.lower() in exts])
@@ -52,10 +57,15 @@ def send_to_server(img_path):
         )
     return response.json()
 
+
 nano_latencies = []
 server_latencies = []
 
 
+
+
+nano_latencies = []
+server_latencies = []
 
 for THRESHOLD in THRESHOLDS:
 
@@ -66,8 +76,12 @@ for THRESHOLD in THRESHOLDS:
 
         true_label = ds_name_to_idx[p.parent.name]
 
+
         t0 = time.time()
 
+
+
+        t0 = time.time()
 
         # -------- SMALL MODEL --------
         r = model_small.predict(
@@ -78,9 +92,14 @@ for THRESHOLD in THRESHOLDS:
             verbose=False
         )[0]
 
+
         dt_small = time.time() - t0
         nano_latencies.append(dt_small)
 
+
+
+        dt_small = time.time() - t0
+        nano_latencies.append(dt_small)
 
         small_class_id = int(r.probs.top1)
         small_conf = float(r.probs.top1conf)
@@ -114,6 +133,9 @@ for THRESHOLD in THRESHOLDS:
         json.dump(results, f, indent=2)
 
     print(f"\nSaved results to {LOG_FILE}")
+
+
+
 
 
 
