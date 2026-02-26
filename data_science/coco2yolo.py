@@ -2,7 +2,7 @@ import json
 import shutil
 from pathlib import Path
 
-BASE = Path(".")
+BASE = Path("../TACO/data/")
 OUT = BASE / "yolo"
 
 for split in ["train", "val", "test"]:

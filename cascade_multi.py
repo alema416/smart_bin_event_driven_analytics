@@ -1,0 +1,94 @@
+import requests
+from ultralytics import YOLO
+from pathlib import Path
+import numpy as np
+from PIL import Image
+import time
+import json
+from tqdm import tqdm
+
+# ---------------- CONFIG ----------------
+SMALL_WEIGHTS = "models/y8n_clean4nr2_224/weights/best.pt"
+SERVER_URL = "http://192.168.1.52:8000/infer"
+#THRESHOLD = 0.75
+THRESHOLDS = [0.55,0.60,0.65,0.70,0.75,0.80,0.85,0.90,0.95]
+IMGSZ_SMALL = 640 #224
+
+DATASET_DIR = Path("TACO/data/taco_material_cls_clean4nr2/test")
+#LOG_FILE = f"cascade_results_{THRESHOLD}.json"
+#LOG_FILE = f"cascade_results_{THRESHOLD:.2f}.json"
+# ----------------------------------------
+
+exts = (".jpg",".jpeg",".png",".bmp",".webp")
+
+# Load small model
+model_small = YOLO(SMALL_WEIGHTS)
+
+# Build ground truth mapping
+paths = sorted([p for p in DATASET_DIR.rglob("*") if p.suffix.lower() in exts])
+class_names = sorted({p.parent.name for p in paths})
+ds_name_to_idx = {n:i for i,n in enumerate(class_names)}
+print("Dataset class_names:", class_names)
+print("Model class_names:  ", list(model_small.names.values()))
+assert set(model_small.names.values()) == set(class_names), "Class-name mismatch!"
+results = []
+
+def send_to_server(img_path):
+    with open(img_path, "rb") as f:
+        response = requests.post(
+            SERVER_URL,
+            files={"file": f},
+            timeout=99999
+        )
+    return response.json()
+
+for THRESHOLD in THRESHOLDS:
+
+    print(f"\n=== Running threshold {THRESHOLD} ===")
+    results = []
+
+    for p in tqdm(paths):
+
+        true_label = ds_name_to_idx[p.parent.name]
+
+        # -------- SMALL MODEL --------
+        r = model_small.predict(
+            source=str(p),
+            imgsz=IMGSZ_SMALL,
+            device='cpu',
+            half=False,
+            verbose=False
+        )[0]
+
+        small_class_id = int(r.probs.top1)
+        small_conf = float(r.probs.top1conf)
+        small_name = model_small.names[small_class_id]
+
+        # -------- CASCADE DECISION --------
+        if small_conf >= THRESHOLD:
+            final_class = small_name
+            source = "small"
+            server_conf = None
+        else:
+            server_resp = send_to_server(p)
+            final_class = server_resp["class_name"]
+            server_conf = server_resp["confidence"]
+            source = "server"
+
+        final_idx = ds_name_to_idx[final_class]
+
+        results.append({
+            "image": str(p),
+            "true": int(true_label),
+            "pred": int(final_idx),
+            "used_model": source,
+            "small_conf": small_conf,
+            "server_conf": server_conf
+        })
+
+    # Save log
+    LOG_FILE = f"cascade_results_{THRESHOLD:.2f}.json"
+    with open(LOG_FILE, "w") as f:
+        json.dump(results, f, indent=2)
+
+    print(f"\nSaved results to {LOG_FILE}")
