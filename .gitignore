@@ -1,6 +1,9 @@
 Schematic.svg
 example.md
+TACO/
+.venv/
 TODO.md
 CONTRIBUTING.md
 install.md
 test_on_rpi.sh
+cascade*
