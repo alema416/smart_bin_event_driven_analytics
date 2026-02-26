@@ -11,7 +11,9 @@ from tqdm import tqdm
 SMALL_WEIGHTS = "models/y8n_clean4nr2_224/weights/best.pt"
 SERVER_URL = "http://192.168.1.52:8000/infer"
 #THRESHOLD = 0.75
-THRESHOLDS = [0.65] #[0.55,0.60,0.65,0.70,0.75,0.80,0.85,0.90,0.95]
+
+THRESHOLDS = [0.55,0.60,0.65,0.70,0.75,0.80,0.85,0.90,0.95]
+
 IMGSZ_SMALL = 640 #224
 
 DATASET_DIR = Path("TACO/data/taco_material_cls_clean4nr2/test")
@@ -23,6 +25,7 @@ exts = (".jpg",".jpeg",".png",".bmp",".webp")
 
 # Load small model
 model_small = YOLO(SMALL_WEIGHTS)
+
 import os
 
 nano_param_count = sum(p.numel() for p in model_small.model.parameters())
@@ -30,6 +33,7 @@ nano_size_mb = os.path.getsize(SMALL_WEIGHTS) / (1024**2)
 
 print(f"Nano params: {nano_param_count/1e6:.2f} M")
 print(f"Nano file size: {nano_size_mb:.2f} MB")
+
 # Build ground truth mapping
 paths = sorted([p for p in DATASET_DIR.rglob("*") if p.suffix.lower() in exts])
 class_names = sorted({p.parent.name for p in paths})
@@ -47,8 +51,12 @@ def send_to_server(img_path):
             timeout=99999
         )
     return response.json()
+
 nano_latencies = []
 server_latencies = []
+
+
+
 for THRESHOLD in THRESHOLDS:
 
     print(f"\n=== Running threshold {THRESHOLD} ===")
@@ -57,7 +65,10 @@ for THRESHOLD in THRESHOLDS:
     for p in tqdm(paths):
 
         true_label = ds_name_to_idx[p.parent.name]
+
         t0 = time.time()
+
+
         # -------- SMALL MODEL --------
         r = model_small.predict(
             source=str(p),
@@ -66,8 +77,11 @@ for THRESHOLD in THRESHOLDS:
             half=False,
             verbose=False
         )[0]
+
         dt_small = time.time() - t0
         nano_latencies.append(dt_small)
+
+
         small_class_id = int(r.probs.top1)
         small_conf = float(r.probs.top1conf)
         small_name = model_small.names[small_class_id]
@@ -102,9 +116,11 @@ for THRESHOLD in THRESHOLDS:
     print(f"\nSaved results to {LOG_FILE}")
 
 
+
 print(f"Nano mean latency: {np.mean(nano_latencies):.4f}s "
       f"std: {np.std(nano_latencies):.4f}s")
 
 if len(server_latencies) > 0:
     print(f"Server RTT mean: {np.mean(server_latencies):.4f}s "
           f"std: {np.std(server_latencies):.4f}s")
+
