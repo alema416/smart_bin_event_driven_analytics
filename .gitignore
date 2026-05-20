@@ -8,3 +8,4 @@ install.md
 test_on_rpi.sh
 cascade*
 models/venv_yolo_bench
+models/
