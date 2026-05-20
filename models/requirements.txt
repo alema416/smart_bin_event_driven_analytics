@@ -1,0 +1,40 @@
+# ─────────────────────────────────────────────────────────────
+#  YOLO Classifier Benchmark — requirements
+#  Python >= 3.10
+#
+#  Install:
+#    pip install -r requirements.txt
+#
+#  For CUDA (recommended for GPU machines):
+#    pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
+#
+#  For CPU-only (edge / Raspberry Pi):
+#    pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+# ─────────────────────────────────────────────────────────────
+
+# Core inference stack
+ultralytics>=8.4.0          # YOLOv8 / YOLO11 model runner
+torch>=2.1.0                # deep learning backend
+torchvision>=0.16.0         # image transforms used by ultralytics
+
+# Image handling
+opencv-python>=4.6.0        # frame decoding (headless-safe)
+Pillow>=9.0.0               # PIL image support
+
+# Numerics & data
+numpy>=1.23.0,<2.1.0        # array ops (ultralytics <8.5 prefers <2)
+scipy>=1.4.1                # stats (percentiles, etc.)
+
+# YAML / config parsing
+PyYAML>=5.3.1
+
+# System metrics (RAM, CPU in benchmark output)
+psutil>=5.8.0
+
+# ─────────────────────────────────────────────────────────────
+#  OPTIONAL — uncomment to enable accelerated export formats
+# ─────────────────────────────────────────────────────────────
+# onnx>=1.14.0              # ONNX export
+# onnxruntime-gpu>=1.17.0   # ONNX Runtime (GPU)
+# onnxruntime>=1.17.0       # ONNX Runtime (CPU)
+# openvino>=2024.0.0        # Intel OpenVINO (x86 edge boards)
