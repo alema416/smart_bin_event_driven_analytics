@@ -1,7 +1,5 @@
 # Smart Bin Event Driven Analytics
 
-![alt text](schematic_cad.png)
-
 ## Description
 
 Smart Bin Event Driven Analytics is an edge-based vision system for automatic identification of waste items at the moment of disposal. The platform combines event-triggered image capture, on-device machine learning, and hierarchical cloud processing to achieve low-latency, privacy-preserving, and high-accuracy classification inside real bin environments.
@@ -18,21 +16,18 @@ No history of previous frames is kept—the buffer effectively has a size of one
 
 ## System Architecture 
 
-- Event-driven architecture triggered by an IR break-beam sensor at the moment of disposal. 
+- Event-driven architecture triggered by frame-difference algorithm.
 - To eliminate camera wake-up latency, a one-frame circular buffer continuously retains the latest image to ensure millisecond-level response and instant availability. 
 - Duplicate frames are skipped so that only temporally distinct images are analyzed. 
 - IR illumination is included. 
 - Lightweight ML model performs inference directly on the Raspberry Pi. 
 - The model will be trained on the “TACO” public dataset, with additional domain-specific augmentations (lighting, blur, viewpoint, etc) to match real bin conditions. 
-- In case further reduction of domain discrepancy is needed, the system supports on-site collection of custom samples for fine-tuning. 
-- Images with low confidence are sent via 4G to a server with a larger model for further processing (“Hierarchical Inference”) enabling collaborative accuracy higher than edge-only performance. 
+- Images with low confidence are sent via 5G to a server with a larger model for further processing (“Hierarchical Inference”) enabling collaborative accuracy higher than edge-only performance. 
 - Local decision is retained when confidence is high (trustworthy decision) or network is limited 
 - Hierarchical Inference balances edge processing speed with cloud-level accuracy  
 - Camera parameters (shutter speed, IR illumination) are optimized for the low light conditions inside the bin.  
 - The system includes watchdog / heartbeat and auto-reconnect to ensure unattended operation. 
-- Component placement and electrical reliability are supported by a soldered PCB perfboard instead of loose wiring. 
 - A built-in web interface provides live preview, manual triggering, and access to captured sessions without physical access to the device. 
-- Github repo with documentation / instructions included.
 
 ## Technology Stack
 
@@ -41,4 +36,4 @@ No history of previous frames is kept—the buffer effectively has a size of one
 - MJPEG streaming over TCP  
 - Edge ML inference  
 - Flask web interface  
-- 4G connectivity for cloud escalation
+- 5G connectivity for cloud escalation
