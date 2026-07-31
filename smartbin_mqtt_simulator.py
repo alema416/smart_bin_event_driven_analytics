@@ -16,23 +16,17 @@ import paho.mqtt.client as mqtt
 LABELS = [
     "plastic",
     "paper",
-    "glass",
     "metal",
     "organic",
-    "mixed",
     "unknown",
 ]
 
 LOCAL_MODELS = [
-    ("yolov8n", "1.0.1"),
-    ("yolov8n", "1.0.2"),
-    ("mobilenetv3-small", "0.9.0"),
+    ("yolov8n", "1.0.0"),
 ]
 
 SERVER_MODELS = [
     ("yolov8m", "1.0.0"),
-    ("yolov8s", "1.1.0"),
-    ("resnet50-classifier", "2.0.0"),
 ]
 
 
@@ -118,8 +112,8 @@ def generate_mock_event(device_id: str, offload_allowed: bool, offload_cache_inf
 
     local_latency_ms = random.randint(80, 600)
     local_decision_time = event_time + timedelta(milliseconds=local_latency_ms)
-
-    confidence_threshold = 0.75
+    image_id = f"motion_{event_time.strftime('%Y%m%d_%H%M%S')}_{random.randint(100, 999)}"
+    confidence_threshold = 0.70
 
     local_model_name, local_model_version = random.choice(LOCAL_MODELS)
     server_model_name, server_model_version = random.choice(SERVER_MODELS)
@@ -189,10 +183,15 @@ def generate_mock_event(device_id: str, offload_allowed: bool, offload_cache_inf
         "offload_cache_valid": offload_cache_info.get("cache_valid", False),
         "offload_cache_age_seconds": offload_cache_info.get("cache_age_seconds"),
         "offload_cache_timestamp": offload_cache_info.get("cache_timestamp"),
-
-        "image_id": f"img_{event_time.strftime('%Y%m%d_%H%M%S')}_{random.randint(1000, 9999)}",
-        "bin_fill_level_percent": random.randint(0, 100),
-        "battery_percent": random.randint(20, 100),
+        #"image_path": "motion_captures/filename.jpg",
+        #image_id = f"motion_{event_time.strftime('%Y%m%d_%H%M%S')}_{random.randint(100, 999)}",
+        "image_id": image_id,
+        "image_path": f"motion_captures/{image_id}.jpg",
+        #"image_id": f"img_{event_time.strftime('%Y%m%d_%H%M%S')}_{random.randint(1000, 9999)}",
+        #"bin_fill_level_percent": random.randint(0, 100),
+        #"battery_percent": random.randint(20, 100),
+        "bin_fill_level_percent": None,
+        "battery_percent": None,
     }
 
     return payload
